@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+
+  <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -159,7 +160,6 @@ const spriteTurned = [
   ".......OOOOOOOOOO......."
 ];
 
-// DDLC Act 2 Glitch Sprite (black censored eyes & distorted grin)
 const spriteScary = [
   ".......OOOOOOOOOO.......",
   ".....OOPPHHHHHHPPOO.....",
@@ -191,27 +191,27 @@ const spriteScary = [
 ];
 
 const teaseLines = [
-  "Hmph! D-Dummy!! Stop teasing me U LITTLE SHITJIsnijsijnsnjsi!!",
-  "I-It's not like I care what you think anyway ugh shut up u bitching bitch ass ckckcc!!",
-  "S-Shut up! DONT TEST MY ANGER BUDDYYYY!! >///<"
+  "Hmph! b-bitch!! Stop teasing me!!",
+  "I-It's not like I care what you think anyway u little s-s-shit!!",
+  "S-Shut up! DONT TEST MY ANGER BUDDYYYYYYBISH IOHS S!! >///<"
 ];
 
 const cupcakeLines = [
-  "W-Well... I guess I baked extra if you really want one...",
-  "D-Don't get the wrong idea! They're not specially for you, u mean little shit!".
-  "Hmph... ok fine, tell me if they taste good >:["
+  "W-Well... Ig I baked extra if you really want one...",
+  "D-Don't get the wrong idea! They're not specially for your mean ass!",
+  "Hmph... ok fine, at least tell me if they taste good bwo."
 ];
 
 const scaryLines = [
-"........"
-  "s t o p t a p p i n g . it hurts...",
-  "d o n t l o o k a t h e r . l o o k a t M E. .",
-  "natsuki.chr has been corrupted."
+  "D o n t l o o k   a t   h e r .   L o o k   a t   M E .",
+  "im gonna turn into fucking goku"
+  "W h y   d i d   y o u   l e a v e   m e   i n   t h e   d a r k ?",
+  "..........."
 ];
 
 let teaseIdx = 0, cupcakeIdx = 0, scaryIdx = 0;
 let stompTimer = 0, happyTimer = 0, glitchTimer = 0;
-let mode = 'front'; // 'front' | 'turned' | 'scary'
+let mode = 'front';
 let hearts = [];
 
 const textbox = document.getElementById('textbox');
@@ -304,7 +304,6 @@ function draw() {
 
   const grid = mode === 'turned' ? spriteTurned : (mode === 'scary' ? spriteScary : spriteFront);
   for (let r = 0; r < grid.length; r++) {
-    // Horizontal slice glitch offset in scary mode
     const rowSlice = (mode === 'scary' && Math.random() < 0.18) ? Math.round((Math.random() - 0.5) * 6) : 0;
     for (let col = 0; col < grid[r].length; col++) {
       const ch = grid[r][col];
@@ -314,7 +313,6 @@ function draw() {
     }
   }
 
-  // Random DDLC static bars across screen in scary mode
   if (mode === 'scary') {
     for (let i = 0; i < 6; i++) {
       const sy = Math.random() * c.height;
@@ -335,4 +333,6 @@ function draw() {
     h.y += h.vy;
     h.life--;
   });
+
+
 
