@@ -13,44 +13,58 @@
     width: 100vw; height: 100vh;
     image-rendering: pixelated; display: block;
   }
-  /* DDLC Choice Buttons */
   #choices {
-    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-    display: flex; flex-direction: column; gap: 10px;
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; gap: 8px;
     width: min(88vw, 420px); z-index: 20;
   }
   .choice-btn {
     background: rgba(255, 232, 240, 0.96);
     border: 3px solid #ff85a2; border-radius: 10px;
-    color: #3d1e26; font-size: 16px; font-weight: 700;
-    padding: 11px 16px; text-align: center;
+    color: #3d1e26; font-size: 15px; font-weight: 700;
+    padding: 9px 14px; text-align: center;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     transition: transform 0.08s, background 0.15s;
   }
-  .choice-btn:active {
-    transform: scale(0.96);
-    background: #ffb3c6;
+  .choice-btn:active { transform: scale(0.96); background: #ffb3c6; }
+  #btn-scary {
+    border-color: #8a1538;
+    color: #6b0f2a;
   }
-  /* Razor-sharp DDLC Dialogue Box */
   #textbox {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-    width: min(92vw, 640px); min-height: 110px;
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    width: min(92vw, 640px); min-height: 105px;
     background: rgba(255, 245, 248, 0.97);
     border: 3px solid #ff85a2; border-radius: 14px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    padding: 20px 20px 14px; z-index: 10;
+    padding: 18px 20px 14px; z-index: 10;
+  }
+  #textbox.glitch-box {
+    background: #14050a;
+    border-color: #ff003c;
   }
   #nametag {
-    position: absolute; top: -17px; left: 20px;
+    position: absolute; top: -16px; left: 20px;
     background: linear-gradient(180deg, #ff9ebb 0%, #ff6b95 100%);
-    color: #ffffff; font-weight: 800; font-size: 16px;
+    color: #ffffff; font-weight: 800; font-size: 15px;
     padding: 3px 16px; border-radius: 10px;
     border: 2px solid #ffffff;
     text-shadow: 1px 1px 0 #d9416c;
   }
+  #textbox.glitch-box #nametag {
+    background: #1a0007;
+    border-color: #ff003c;
+    color: #ff003c;
+    text-shadow: none;
+  }
   #dialogue {
-    color: #3d1e26; font-size: 18px; font-weight: 600;
+    color: #3d1e26; font-size: 17px; font-weight: 600;
     line-height: 1.4; margin: 0;
+  }
+  #textbox.glitch-box #dialogue {
+    color: #ff1e56;
+    font-family: monospace;
+    letter-spacing: 1px;
   }
 </style>
 </head>
@@ -60,6 +74,7 @@
 <div id="choices">
   <button class="choice-btn" id="btn-tease">Tease her more</button>
   <button class="choice-btn" id="btn-cupcake">Ask about her cupcakes</button>
+  <button class="choice-btn" id="btn-scary">P̶L̶A̶Y̶ ̶W̶I̶T̶H̶ ̶M̶E̶</button>
 </div>
 
 <div id="textbox">
@@ -80,7 +95,8 @@ window.addEventListener('resize', resize);
 const pal = {
   O: '#160d11', P: '#ff9ebb', D: '#d46388', H: '#ffc7da',
   R: '#e62249', S: '#ffe4d9', T: '#e8bca9', B: '#ff5c8a',
-  E: '#ff2e74', W: '#ffffff', U: '#9c8982', V: '#75645e', X: '#3b5998'
+  E: '#ff2e74', W: '#ffffff', U: '#9c8982', V: '#75645e', X: '#3b5998',
+  G: '#000000'
 };
 
 const spriteFront = [
@@ -143,45 +159,102 @@ const spriteTurned = [
   ".......OOOOOOOOOO......."
 ];
 
+// DDLC Act 2 Glitch Sprite (black censored eyes & distorted grin)
+const spriteScary = [
+  ".......OOOOOOOOOO.......",
+  ".....OOPPHHHHHHPPOO.....",
+  "....OPPPPPPPPPPPPPPO....",
+  "..OROPPPPPPPPPPPPPPORO..",
+  ".ORROPPPPPPPPPPPPPPOORRO",
+  ".OPPOOPPPPPPPPPPPPOOPPO.",
+  ".OPPOOPPRPPPPPPRPPOOPPO.",
+  ".ODDOOPPPPPPPPPPPPOODDO.",
+  ".ODDOOPSSPPSSPPSSPOODDO.",
+  "..OO.OPSSSSSSSSSSPO.OO..",
+  ".....OPGGGGGGGGGGPO.....",
+  ".....OPGGGGGGGGGGPO.....",
+  ".....OPGGGGGGGGGGPO.....",
+  ".....OPSSSSSSSSSSPO.....",
+  "......OSSSSGGSSSSO......",
+  "......OTTTGGGGTTTO......",
+  ".......OOOOOOOOOO.......",
+  ".....OOUUUUWWUUUUOO.....",
+  "....OUUUUUURRUUUUUUO....",
+  "...OOUUUUUUUUUUUUUUOO...",
+  "..OVVUUUUUUUUUUUUUUVVO..",
+  "..OVVVOOOOOOOOOOOOVVVO..",
+  "...OO.OXXXXXXXXXXO.OO...",
+  "......OXXXXXXXXXXO......",
+  ".......OOSSSSSSOO.......",
+  ".......OOTTOOTTOO.......",
+  ".......OOOOOOOOOO......."
+];
+
 const teaseLines = [
-  "Hmph! D-Dummy!! ACTUALKY IM GETTING MAD STOP FUCKING TEASING ME U BITCEHDOJNS!!",
-  "I-It's not like I care what you think anyway !!",
-  "S-Shut up! My face isnt red!! im really mad u bwo >///<"
+  "Hmph! D-Dummy!! Stop teasing me U LITTLE SHITJIsnijsijnsnjsi!!",
+  "I-It's not like I care what you think anyway ugh shut up u bitching bitch ass ckckcc!!",
+  "S-Shut up! DONT TEST MY ANGER BUDDYYYY!! >///<"
 ];
 
 const cupcakeLines = [
-  "W-Well... Ig I baked extra if you really want one...",
-  "D-Don't get the wrong idea! They're not specially for you, you mean ass little shit!",
-  "Hmph... ok fine, tell me if they taste good but its not like i wanted ur opnion or sum.."
+  "W-Well... I guess I baked extra if you really want one...",
+  "D-Don't get the wrong idea! They're not specially for you, u mean little shit!".
+  "Hmph... ok fine, tell me if they taste good >:["
 ];
 
-let teaseIdx = 0, cupcakeIdx = 0;
-let stompTimer = 0, happyTimer = 0;
-let turned = false;
+const scaryLines = [
+"........"
+  "s t o p t a p p i n g . it hurts...",
+  "d o n t l o o k a t h e r . l o o k a t M E. .",
+  "natsuki.chr has been corrupted."
+];
+
+let teaseIdx = 0, cupcakeIdx = 0, scaryIdx = 0;
+let stompTimer = 0, happyTimer = 0, glitchTimer = 0;
+let mode = 'front'; // 'front' | 'turned' | 'scary'
 let hearts = [];
+
+const textbox = document.getElementById('textbox');
+const nametag = document.getElementById('nametag');
 const dialogueEl = document.getElementById('dialogue');
 
+function resetNormalUI() {
+  textbox.classList.remove('glitch-box');
+  nametag.textContent = 'Natsuki';
+}
+
 document.getElementById('btn-tease').addEventListener('click', () => {
+  resetNormalUI();
   stompTimer = 18;
-  turned = true; // Turns head away & stomps!
+  mode = 'turned';
   dialogueEl.textContent = teaseLines[teaseIdx];
   teaseIdx = (teaseIdx + 1) % teaseLines.length;
 });
 
 document.getElementById('btn-cupcake').addEventListener('click', () => {
+  resetNormalUI();
   happyTimer = 24;
-  turned = false; // Looks forward flustered!
+  mode = 'front';
   dialogueEl.textContent = cupcakeLines[cupcakeIdx];
   cupcakeIdx = (cupcakeIdx + 1) % cupcakeLines.length;
   const cx = Math.floor(c.width / 2), cy = Math.floor(c.height / 2);
   for (let i = 0; i < 4; i++) {
     hearts.push({
       x: cx + (Math.random() - 0.5) * 26,
-      y: cy - 10,
+      y: cy - 8,
       vy: -0.35 - Math.random() * 0.25,
       life: 45
     });
   }
+});
+
+document.getElementById('btn-scary').addEventListener('click', () => {
+  mode = 'scary';
+  glitchTimer = 35;
+  textbox.classList.add('glitch-box');
+  nametag.textContent = 'N̶a̶t̶s̶u̶k̶i̶';
+  dialogueEl.textContent = scaryLines[scaryIdx];
+  scaryIdx = (scaryIdx + 1) % scaryLines.length;
 });
 
 function px(x, y, w, h, col) {
@@ -198,8 +271,13 @@ function drawHeart(x, y) {
 }
 
 function draw() {
-  px(0, 0, c.width, c.height, '#2b1b22');
-  px(4, 4, c.width - 8, c.height - 8, '#36222b');
+  if (mode === 'scary') {
+    px(0, 0, c.width, c.height, '#120408');
+    px(4, 4, c.width - 8, c.height - 8, '#1f070e');
+  } else {
+    px(0, 0, c.width, c.height, '#2b1b22');
+    px(4, 4, c.width - 8, c.height - 8, '#36222b');
+  }
 
   let bounceY = 0, shakeX = 0;
   if (stompTimer > 0) {
@@ -212,21 +290,38 @@ function draw() {
   } else if (happyTimer > 0) {
     bounceY = (Math.floor(happyTimer / 4) % 2 === 0) ? -2 : 0;
     happyTimer--;
+  } else if (mode === 'scary' && Math.random() < 0.35) {
+    shakeX = (Math.random() - 0.5) * 6;
+    bounceY = (Math.random() - 0.5) * 3;
   }
 
   const cx = Math.floor(c.width / 2) + shakeX;
-  const cy = Math.floor(c.height / 2 - 8) + bounceY;
+  const cy = Math.floor(c.height / 2 - 4) + bounceY;
   const ox = cx - 12;
   const oy = cy - 13;
 
-  px(cx - 10, Math.floor(c.height / 2 - 8) + 13, 20, 3, '#170e12');
+  px(cx - 10, Math.floor(c.height / 2 - 4) + 13, 20, 3, '#170e12');
 
-  const grid = turned ? spriteTurned : spriteFront;
+  const grid = mode === 'turned' ? spriteTurned : (mode === 'scary' ? spriteScary : spriteFront);
   for (let r = 0; r < grid.length; r++) {
+    // Horizontal slice glitch offset in scary mode
+    const rowSlice = (mode === 'scary' && Math.random() < 0.18) ? Math.round((Math.random() - 0.5) * 6) : 0;
     for (let col = 0; col < grid[r].length; col++) {
       const ch = grid[r][col];
-      if (ch !== '.' && pal[ch]) px(ox + col, oy + r, 1, 1, pal[ch]);
+      if (ch !== '.' && pal[ch]) {
+        px(ox + col + rowSlice, oy + r, 1, 1, pal[ch]);
+      }
     }
+  }
+
+  // Random DDLC static bars across screen in scary mode
+  if (mode === 'scary') {
+    for (let i = 0; i < 6; i++) {
+      const sy = Math.random() * c.height;
+      const sx = Math.random() * c.width;
+      px(sx, sy, 14 + Math.random() * 20, 1, Math.random() < 0.5 ? '#ff003c' : '#ffffff');
+    }
+    if (glitchTimer > 0) glitchTimer--;
   }
 
   if (stompTimer > 0) {
@@ -234,7 +329,6 @@ function draw() {
     px(ox + 20, oy + 1, 1, 3, '#ff2e55');
   }
 
-  // Floating pixel hearts when cupcake button is picked
   hearts = hearts.filter(h => h.life > 0);
   hearts.forEach(h => {
     drawHeart(h.x, h.y);
@@ -242,9 +336,3 @@ function draw() {
     h.life--;
   });
 
-  requestAnimationFrame(draw);
-}
-draw();
-</script>
-</body>
-</html>
