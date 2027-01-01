@@ -1,345 +1,90 @@
-#
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-  body {
-    margin: 0; overflow: hidden; height: 100vh;
-    background: #2b1b22; touch-action: manipulation;
-    font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", sans-serif;
-  }
-  canvas {
-    width: 100vw; height: 100vh;
-    image-rendering: pixelated; display: block;
-  }
-  #choices {
-    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-    display: flex; flex-direction: column; gap: 8px;
-    width: min(88vw, 420px); z-index: 20;
-  }
-  .choice-btn {
-    background: rgba(255, 232, 240, 0.96);
-    border: 3px solid #ff85a2; border-radius: 10px;
-    color: #3d1e26; font-size: 15px; font-weight: 700;
-    padding: 9px 14px; text-align: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    transition: transform 0.08s, background 0.15s;
-  }
+  body { margin: 0; overflow: hidden; height: 100vh; background: #2b1b22; touch-action: manipulation; font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", sans-serif; }
+  canvas { width: 100vw; height: 100vh; image-rendering: pixelated; display: block; }
+  #choices { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 10px; width: min(88vw, 420px); z-index: 20; }
+  .choice-btn { background: rgba(255, 232, 240, 0.96); border: 3px solid #ff85a2; border-radius: 10px; color: #3d1e26; font-size: 16px; font-weight: 700; padding: 11px 16px; text-align: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
   .choice-btn:active { transform: scale(0.96); background: #ffb3c6; }
-  #btn-scary {
-    border-color: #8a1538;
-    color: #6b0f2a;
-  }
-  #textbox {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-    width: min(92vw, 640px); min-height: 105px;
-    background: rgba(255, 245, 248, 0.97);
-    border: 3px solid #ff85a2; border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    padding: 18px 20px 14px; z-index: 10;
-  }
-  #textbox.glitch-box {
-    background: #14050a;
-    border-color: #ff003c;
-  }
-  #nametag {
-    position: absolute; top: -16px; left: 20px;
-    background: linear-gradient(180deg, #ff9ebb 0%, #ff6b95 100%);
-    color: #ffffff; font-weight: 800; font-size: 15px;
-    padding: 3px 16px; border-radius: 10px;
-    border: 2px solid #ffffff;
-    text-shadow: 1px 1px 0 #d9416c;
-  }
-  #textbox.glitch-box #nametag {
-    background: #1a0007;
-    border-color: #ff003c;
-    color: #ff003c;
-    text-shadow: none;
-  }
-  #dialogue {
-    color: #3d1e26; font-size: 17px; font-weight: 600;
-    line-height: 1.4; margin: 0;
-  }
-  #textbox.glitch-box #dialogue {
-    color: #ff1e56;
-    font-family: monospace;
-    letter-spacing: 1px;
-  }
+  #textbox { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(92vw, 640px); min-height: 110px; background: rgba(255, 245, 248, 0.97); border: 3px solid #ff85a2; border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); padding: 20px 20px 14px; z-index: 10; }
+  #nametag { position: absolute; top: -17px; left: 20px; background: linear-gradient(180deg, #ff9ebb 0%, #ff6b95 100%); color: #fff; font-weight: 800; font-size: 16px; padding: 3px 16px; border-radius: 10px; border: 2px solid #fff; text-shadow: 1px 1px 0 #d9416c; }
+  #dialogue { color: #3d1e26; font-size: 18px; font-weight: 600; line-height: 1.4; margin: 0; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-
 <div id="choices">
   <button class="choice-btn" id="btn-tease">Tease her more</button>
   <button class="choice-btn" id="btn-cupcake">Ask about her cupcakes</button>
-  <button class="choice-btn" id="btn-scary">P̶L̶A̶Y̶ ̶W̶I̶T̶H̶ ̶M̶E̶</button>
 </div>
-
 <div id="textbox">
   <div id="nametag">Natsuki</div>
   <p id="dialogue">W-What do you want?! Pick something already!</p>
 </div>
-
 <script>
-const c = document.getElementById('c'), ctx = c.getContext('2d');
-const P = 4;
-function resize() {
-  c.width = Math.floor(innerWidth / P);
-  c.height = Math.floor(innerHeight / P);
-}
-resize();
-window.addEventListener('resize', resize);
+const c = document.getElementById('c'), ctx = c.getContext('2d'), P = 4;
+function resize() { c.width = Math.floor(innerWidth / P); c.height = Math.floor(innerHeight / P); }
+resize(); window.addEventListener('resize', resize);
 
-const pal = {
-  O: '#160d11', P: '#ff9ebb', D: '#d46388', H: '#ffc7da',
-  R: '#e62249', S: '#ffe4d9', T: '#e8bca9', B: '#ff5c8a',
-  E: '#ff2e74', W: '#ffffff', U: '#9c8982', V: '#75645e', X: '#3b5998',
-  G: '#000000'
+const pal = { O:'#160d11', P:'#ff9ebb', D:'#d46388', H:'#ffc7da', R:'#e62249', S:'#ffe4d9', T:'#e8bca9', B:'#ff5c8a', E:'#ff2e74', W:'#ffffff', U:'#9c8982', V:'#75645e', X:'#3b5998' };
+const spriteFront = [
+  ".......OOOOOOOOOO.......",".....OOPPHHHHHHPPOO.....","....OPPPPPPPPPPPPPPO....",
+  "..OROPPPPPPPPPPPPPPORO..",".ORROPPPPPPPPPPPPPPOORRO",".OPPOOPPPPPPPPPPPPOOPPO.",
+  ".OPPOOPPRPPPPPPRPPOOPPO.",".ODDOOPPPPPPPPPPPPOODDO.",".ODDOOPSSPPSSPPSSPOODDO.",
+  "..OO.OPSSSSSSSSSSPO.OO..",".....OPOOSSSSSSOOPO.....",".....OPOWOSSSSOWOPO.....",
+  ".....OPOEOSSSSOEOPO.....",".....OPSBBSSSSBBSPO.....","......OSSSSSSSSSSO......",
+  "......OTTTTTTTTTTO......",".......OOOOOOOOOO.......",".....OOUUUUWWUUUUOO.....",
+  "....OUUUUUURRUUUUUUO....","...OOUUUUUUUUUUUUUUOO...","..OVVUUUUUUUUUUUUUUVVO..",
+  "..OVVVOOOOOOOOOOOOVVVO..","...OO.OXXXXXXXXXXO.OO...","......OXXXXXXXXXXO......",
+  ".......OOSSSSSSOO.......",".......OOTTOOTTOO.......",".......OOOOOOOOOO......."
+];
+const spriteTurned = [
+  "......OOOOOOOOOO........","....OOPPHHHHHHPPOO......","...OPPPPPPPPPPPPPPO.....",
+  ".OROPPPPPPPPPPPPPPORO...","ORROPPPPPPPPPPPPPPOORRO.","OPPOOPPPPPPPPPPPPOOPPO..",
+  "OPPOOPPRPPPPPPRPPOOPPO..","ODDOOPPPPPPPPPPPPOODDO..","ODDOOPPPPSSPPSSPPPOODDO.",
+  ".OO.OPPPPSSSSSSSSPO.OO..","....OPPPPOOSSSSSSPO.....","....OPPPPOWOSSSSOPO.....",
+  "....OPPPPOEOSSSSOPO.....","....OPPPPSBBBBSSPO......",".....OOSSSSSSSSSO.......",
+  "......OTTTTTTTTTO.......",".......OOOOOOOOOO.......",".....OOUUUUWWUUUUOO.....",
+  "....OUUUUUURRUUUUUUO....","...OOUUUUUUUUUUUUUUOO...","..OVVUUUUUUUUUUUUUUVVO..",
+  "..OVVVOOOOOOOOOOOOVVVO..","...OO.OXXXXXXXXXXO.OO...","......OXXXXXXXXXXO......",
+  ".......OOSSSSSSOO.......",".......OOTTOOTTOO.......",".......OOOOOOOOOO......."
+];
+
+const teaseLines = ["Hmph! bitch!! Stop teasing me!!", "I-It's not like I care what you think anyway!!", "S-Shut up! YOU LITTLE SHITTTTST IS ssibh!! >///<"];
+const cupcakeLines = ["W-Well... Ig I baked extra if you really want one...greedy ahh", "D-Don't get the wrong idea u sussy baka! They're not specially for your mean ass!", "Hmph... ok fine, tell me if they taste good bwo or i will turn into goku."];
+let tIdx = 0, cIdx = 0, stomp = 0, happy = 0, turned = false, hearts = [];
+const dlg = document.getElementById('dialogue');
+
+document.getElementById('btn-tease').onclick = () => {
+  stomp = 18; turned = true; dlg.textContent = teaseLines[tIdx]; tIdx = (tIdx + 1) % teaseLines.length;
+};
+document.getElementById('btn-cupcake').onclick = () => {
+  happy = 24; turned = false; dlg.textContent = cupcakeLines[cIdx]; cIdx = (cIdx + 1) % cupcakeLines.length;
+  for (let i = 0; i < 4; i++) hearts.push({ x: c.width / 2 + (Math.random() - 0.5) * 26, y: c.height / 2 - 8, vy: -0.4, life: 45 });
 };
 
-const spriteFront = [
-  ".......OOOOOOOOOO.......",
-  ".....OOPPHHHHHHPPOO.....",
-  "....OPPPPPPPPPPPPPPO....",
-  "..OROPPPPPPPPPPPPPPORO..",
-  ".ORROPPPPPPPPPPPPPPOORRO",
-  ".OPPOOPPPPPPPPPPPPOOPPO.",
-  ".OPPOOPPRPPPPPPRPPOOPPO.",
-  ".ODDOOPPPPPPPPPPPPOODDO.",
-  ".ODDOOPSSPPSSPPSSPOODDO.",
-  "..OO.OPSSSSSSSSSSPO.OO..",
-  ".....OPOOSSSSSSOOPO.....",
-  ".....OPOWOSSSSOWOPO.....",
-  ".....OPOEOSSSSOEOPO.....",
-  ".....OPSBBSSSSBBSPO.....",
-  "......OSSSSSSSSSSO......",
-  "......OTTTTTTTTTTO......",
-  ".......OOOOOOOOOO.......",
-  ".....OOUUUUWWUUUUOO.....",
-  "....OUUUUUURRUUUUUUO....",
-  "...OOUUUUUUUUUUUUUUOO...",
-  "..OVVUUUUUUUUUUUUUUVVO..",
-  "..OVVVOOOOOOOOOOOOVVVO..",
-  "...OO.OXXXXXXXXXXO.OO...",
-  "......OXXXXXXXXXXO......",
-  ".......OOSSSSSSOO.......",
-  ".......OOTTOOTTOO.......",
-  ".......OOOOOOOOOO......."
-];
-
-const spriteTurned = [
-  "......OOOOOOOOOO........",
-  "....OOPPHHHHHHPPOO......",
-  "...OPPPPPPPPPPPPPPO.....",
-  ".OROPPPPPPPPPPPPPPORO...",
-  "ORROPPPPPPPPPPPPPPOORRO.",
-  "OPPOOPPPPPPPPPPPPOOPPO..",
-  "OPPOOPPRPPPPPPRPPOOPPO..",
-  "ODDOOPPPPPPPPPPPPOODDO..",
-  "ODDOOPPPPSSPPSSPPPOODDO.",
-  ".OO.OPPPPSSSSSSSSPO.OO..",
-  "....OPPPPOOSSSSSSPO.....",
-  "....OPPPPOWOSSSSOPO.....",
-  "....OPPPPOEOSSSSOPO.....",
-  "....OPPPPSBBBBSSPO......",
-  ".....OOSSSSSSSSSO.......",
-  "......OTTTTTTTTTO.......",
-  ".......OOOOOOOOOO.......",
-  ".....OOUUUUWWUUUUOO.....",
-  "....OUUUUUURRUUUUUUO....",
-  "...OOUUUUUUUUUUUUUUOO...",
-  "..OVVUUUUUUUUUUUUUUVVO..",
-  "..OVVVOOOOOOOOOOOOVVVO..",
-  "...OO.OXXXXXXXXXXO.OO...",
-  "......OXXXXXXXXXXO......",
-  ".......OOSSSSSSOO.......",
-  ".......OOTTOOTTOO.......",
-  ".......OOOOOOOOOO......."
-];
-
-const spriteScary = [
-  ".......OOOOOOOOOO.......",
-  ".....OOPPHHHHHHPPOO.....",
-  "....OPPPPPPPPPPPPPPO....",
-  "..OROPPPPPPPPPPPPPPORO..",
-  ".ORROPPPPPPPPPPPPPPOORRO",
-  ".OPPOOPPPPPPPPPPPPOOPPO.",
-  ".OPPOOPPRPPPPPPRPPOOPPO.",
-  ".ODDOOPPPPPPPPPPPPOODDO.",
-  ".ODDOOPSSPPSSPPSSPOODDO.",
-  "..OO.OPSSSSSSSSSSPO.OO..",
-  ".....OPGGGGGGGGGGPO.....",
-  ".....OPGGGGGGGGGGPO.....",
-  ".....OPGGGGGGGGGGPO.....",
-  ".....OPSSSSSSSSSSPO.....",
-  "......OSSSSGGSSSSO......",
-  "......OTTTGGGGTTTO......",
-  ".......OOOOOOOOOO.......",
-  ".....OOUUUUWWUUUUOO.....",
-  "....OUUUUUURRUUUUUUO....",
-  "...OOUUUUUUUUUUUUUUOO...",
-  "..OVVUUUUUUUUUUUUUUVVO..",
-  "..OVVVOOOOOOOOOOOOVVVO..",
-  "...OO.OXXXXXXXXXXO.OO...",
-  "......OXXXXXXXXXXO......",
-  ".......OOSSSSSSOO.......",
-  ".......OOTTOOTTOO.......",
-  ".......OOOOOOOOOO......."
-];
-
-const teaseLines = [
-  "Hmph! b-bitch!! Stop teasing me!!",
-  "I-It's not like I care what you think anyway u little s-s-shit!!",
-  "S-Shut up! DONT TEST MY ANGER BUDDYYYYYYBISH IOHS S!! >///<"
-];
-
-const cupcakeLines = [
-  "W-Well... Ig I baked extra if you really want one...",
-  "D-Don't get the wrong idea! They're not specially for your mean ass!",
-  "Hmph... ok fine, at least tell me if they taste good bwo."
-];
-
-const scaryLines = [
-  "D o n t l o o k   a t   h e r .   L o o k   a t   M E .",
-  "im gonna turn into fucking goku"
-  "W h y   d i d   y o u   l e a v e   m e   i n   t h e   d a r k ?",
-  "..........."
-];
-
-let teaseIdx = 0, cupcakeIdx = 0, scaryIdx = 0;
-let stompTimer = 0, happyTimer = 0, glitchTimer = 0;
-let mode = 'front';
-let hearts = [];
-
-const textbox = document.getElementById('textbox');
-const nametag = document.getElementById('nametag');
-const dialogueEl = document.getElementById('dialogue');
-
-function resetNormalUI() {
-  textbox.classList.remove('glitch-box');
-  nametag.textContent = 'Natsuki';
-}
-
-document.getElementById('btn-tease').addEventListener('click', () => {
-  resetNormalUI();
-  stompTimer = 18;
-  mode = 'turned';
-  dialogueEl.textContent = teaseLines[teaseIdx];
-  teaseIdx = (teaseIdx + 1) % teaseLines.length;
-});
-
-document.getElementById('btn-cupcake').addEventListener('click', () => {
-  resetNormalUI();
-  happyTimer = 24;
-  mode = 'front';
-  dialogueEl.textContent = cupcakeLines[cupcakeIdx];
-  cupcakeIdx = (cupcakeIdx + 1) % cupcakeLines.length;
-  const cx = Math.floor(c.width / 2), cy = Math.floor(c.height / 2);
-  for (let i = 0; i < 4; i++) {
-    hearts.push({
-      x: cx + (Math.random() - 0.5) * 26,
-      y: cy - 8,
-      vy: -0.35 - Math.random() * 0.25,
-      life: 45
-    });
-  }
-});
-
-document.getElementById('btn-scary').addEventListener('click', () => {
-  mode = 'scary';
-  glitchTimer = 35;
-  textbox.classList.add('glitch-box');
-  nametag.textContent = 'N̶a̶t̶s̶u̶k̶i̶';
-  dialogueEl.textContent = scaryLines[scaryIdx];
-  scaryIdx = (scaryIdx + 1) % scaryLines.length;
-});
-
-function px(x, y, w, h, col) {
-  ctx.fillStyle = col;
-  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-}
-
-function drawHeart(x, y) {
-  px(x - 2, y - 1, 2, 2, '#ff4d79');
-  px(x + 1, y - 1, 2, 2, '#ff4d79');
-  px(x - 2, y, 5, 2, '#ff4d79');
-  px(x - 1, y + 2, 3, 1, '#ff4d79');
-  px(x, y + 3, 1, 1, '#ff4d79');
-}
-
+function px(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 function draw() {
-  if (mode === 'scary') {
-    px(0, 0, c.width, c.height, '#120408');
-    px(4, 4, c.width - 8, c.height - 8, '#1f070e');
-  } else {
-    px(0, 0, c.width, c.height, '#2b1b22');
-    px(4, 4, c.width - 8, c.height - 8, '#36222b');
+  px(0, 0, c.width, c.height, '#2b1b22'); px(4, 4, c.width - 8, c.height - 8, '#36222b');
+  let by = 0, sx = 0;
+  if (stomp > 0) { if (stomp > 11) by = -5; else if (stomp > 5) { by = 2; sx = stomp % 2 ? 2 : -2; } stomp--; }
+  else if (happy > 0) { by = Math.floor(happy / 4) % 2 ? -2 : 0; happy--; }
+
+  const cx = Math.floor(c.width / 2) + sx, cy = Math.floor(c.height / 2 - 8) + by;
+  px(cx - 10, Math.floor(c.height / 2 - 8) + 13, 20, 3, '#170e12');
+  const grid = turned ? spriteTurned : spriteFront;
+  for (let r = 0; r < grid.length; r++) for (let col = 0; col < grid[r].length; col++) {
+    const ch = grid[r][col]; if (ch !== '.' && pal[ch]) px(cx - 12 + col, cy - 13 + r, 1, 1, pal[ch]);
   }
-
-  let bounceY = 0, shakeX = 0;
-  if (stompTimer > 0) {
-    if (stompTimer > 11) bounceY = -5;
-    else if (stompTimer > 5) {
-      bounceY = 2;
-      shakeX = (stompTimer % 2 === 0) ? 2 : -2;
-    }
-    stompTimer--;
-  } else if (happyTimer > 0) {
-    bounceY = (Math.floor(happyTimer / 4) % 2 === 0) ? -2 : 0;
-    happyTimer--;
-  } else if (mode === 'scary' && Math.random() < 0.35) {
-    shakeX = (Math.random() - 0.5) * 6;
-    bounceY = (Math.random() - 0.5) * 3;
-  }
-
-  const cx = Math.floor(c.width / 2) + shakeX;
-  const cy = Math.floor(c.height / 2 - 4) + bounceY;
-  const ox = cx - 12;
-  const oy = cy - 13;
-
-  px(cx - 10, Math.floor(c.height / 2 - 4) + 13, 20, 3, '#170e12');
-
-  const grid = mode === 'turned' ? spriteTurned : (mode === 'scary' ? spriteScary : spriteFront);
-  for (let r = 0; r < grid.length; r++) {
-    const rowSlice = (mode === 'scary' && Math.random() < 0.18) ? Math.round((Math.random() - 0.5) * 6) : 0;
-    for (let col = 0; col < grid[r].length; col++) {
-      const ch = grid[r][col];
-      if (ch !== '.' && pal[ch]) {
-        px(ox + col + rowSlice, oy + r, 1, 1, pal[ch]);
-      }
-    }
-  }
-
-  if (mode === 'scary') {
-    for (let i = 0; i < 6; i++) {
-      const sy = Math.random() * c.height;
-      const sx = Math.random() * c.width;
-      px(sx, sy, 14 + Math.random() * 20, 1, Math.random() < 0.5 ? '#ff003c' : '#ffffff');
-    }
-    if (glitchTimer > 0) glitchTimer--;
-  }
-
-  if (stompTimer > 0) {
-    px(ox + 19, oy + 2, 3, 1, '#ff2e55');
-    px(ox + 20, oy + 1, 1, 3, '#ff2e55');
-  }
-
+  if (stomp > 0) { px(cx + 7, cy - 11, 3, 1, '#ff2e55'); px(cx + 8, cy - 12, 1, 3, '#ff2e55'); }
   hearts = hearts.filter(h => h.life > 0);
-  hearts.forEach(h => {
-    drawHeart(h.x, h.y);
-    h.y += h.vy;
-    h.life--;
-  });
-    requestAnimationFrame(draw);
+  hearts.forEach(h => { px(h.x - 2, h.y - 1, 2, 2, '#ff4d79'); px(h.x + 1, h.y - 1, 2, 2, '#ff4d79'); px(h.x - 2, h.y, 5, 2, '#ff4d79'); px(h.x - 1, h.y + 2, 3, 1, '#ff4d79'); h.y += h.vy; h.life--; });
+  requestAnimationFrame(draw);
 }
 draw();
 </script>
 </body>
 </html>
-
-
-
-
