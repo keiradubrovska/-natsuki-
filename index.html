@@ -6,47 +6,65 @@
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
     margin: 0; overflow: hidden; height: 100vh;
-    background: #2b1b22; touch-action: none;
+    background: #2b1b22; touch-action: manipulation;
     font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", sans-serif;
   }
   canvas {
     width: 100vw; height: 100vh;
     image-rendering: pixelated; display: block;
   }
+  /* DDLC Choice Buttons */
+  #choices {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; gap: 10px;
+    width: min(88vw, 420px); z-index: 20;
+  }
+  .choice-btn {
+    background: rgba(255, 232, 240, 0.96);
+    border: 3px solid #ff85a2; border-radius: 10px;
+    color: #3d1e26; font-size: 16px; font-weight: 700;
+    padding: 11px 16px; text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    transition: transform 0.08s, background 0.15s;
+  }
+  .choice-btn:active {
+    transform: scale(0.96);
+    background: #ffb3c6;
+  }
   /* Razor-sharp DDLC Dialogue Box */
   #textbox {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    width: min(92vw, 640px); min-height: 115px;
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    width: min(92vw, 640px); min-height: 110px;
     background: rgba(255, 245, 248, 0.97);
     border: 3px solid #ff85a2; border-radius: 14px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    padding: 22px 22px 16px;
+    padding: 20px 20px 14px; z-index: 10;
   }
   #nametag {
-    position: absolute; top: -18px; left: 20px;
+    position: absolute; top: -17px; left: 20px;
     background: linear-gradient(180deg, #ff9ebb 0%, #ff6b95 100%);
-    color: #ffffff; font-weight: 800; font-size: 17px;
-    padding: 3px 18px; border-radius: 10px;
+    color: #ffffff; font-weight: 800; font-size: 16px;
+    padding: 3px 16px; border-radius: 10px;
     border: 2px solid #ffffff;
     text-shadow: 1px 1px 0 #d9416c;
   }
   #dialogue {
-    color: #3d1e26; font-size: 19px; font-weight: 600;
+    color: #3d1e26; font-size: 18px; font-weight: 600;
     line-height: 1.4; margin: 0;
-  }
-  #arrow {
-    position: absolute; bottom: 10px; right: 16px;
-    color: #ff5c8a; font-size: 16px;
   }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
+<div id="choices">
+  <button class="choice-btn" id="btn-tease">Tease her more</button>
+  <button class="choice-btn" id="btn-cupcake">Ask about her cupcakes</button>
+</div>
+
 <div id="textbox">
   <div id="nametag">Natsuki</div>
-  <p id="dialogue">W-What are you staring at?!</p>
-  <div id="arrow">▼</div>
+  <p id="dialogue">W-What do you want?! Pick something already!</p>
 </div>
 
 <script>
@@ -125,28 +143,58 @@ const spriteTurned = [
   ".......OOOOOOOOOO......."
 ];
 
-const lines = [
-  "W-What are you staring at?!",
-  "I-It's not like I made this for you or anything!",
-  "Hmph! D-Dummy!!",
-  "S-Stop tapping me already!! >///<"
+const teaseLines = [
+  "Hmph! D-Dummy!! ACTUALKY IM GETTING MAD STOP FUCKING TEASING ME U BITCEHDOJNS!!",
+  "I-It's not like I care what you think anyway!!",
+  "S-Shut up! My face isnt red!! >///<"
 ];
 
-let lineIndex = 0;
-let stompTimer = 0;
+const cupcakeLines = [
+  "W-Well... Ig I baked extra if you really want one...",
+  "D-Don't get the wrong idea! They're not specially for you, you mean ass little shit!",
+  "Hmph... ok fine, tell me if they taste good"
+];
+
+let teaseIdx = 0, cupcakeIdx = 0;
+let stompTimer = 0, happyTimer = 0;
 let turned = false;
+let hearts = [];
 const dialogueEl = document.getElementById('dialogue');
 
-window.addEventListener('pointerdown', () => {
+document.getElementById('btn-tease').addEventListener('click', () => {
   stompTimer = 18;
-  turned = !turned;
-  lineIndex = (lineIndex + 1) % lines.length;
-  dialogueEl.textContent = lines[lineIndex];
+  turned = true; // Turns head away & stomps!
+  dialogueEl.textContent = teaseLines[teaseIdx];
+  teaseIdx = (teaseIdx + 1) % teaseLines.length;
+});
+
+document.getElementById('btn-cupcake').addEventListener('click', () => {
+  happyTimer = 24;
+  turned = false; // Looks forward flustered!
+  dialogueEl.textContent = cupcakeLines[cupcakeIdx];
+  cupcakeIdx = (cupcakeIdx + 1) % cupcakeLines.length;
+  const cx = Math.floor(c.width / 2), cy = Math.floor(c.height / 2);
+  for (let i = 0; i < 4; i++) {
+    hearts.push({
+      x: cx + (Math.random() - 0.5) * 26,
+      y: cy - 10,
+      vy: -0.35 - Math.random() * 0.25,
+      life: 45
+    });
+  }
 });
 
 function px(x, y, w, h, col) {
   ctx.fillStyle = col;
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+function drawHeart(x, y) {
+  px(x - 2, y - 1, 2, 2, '#ff4d79');
+  px(x + 1, y - 1, 2, 2, '#ff4d79');
+  px(x - 2, y, 5, 2, '#ff4d79');
+  px(x - 1, y + 2, 3, 1, '#ff4d79');
+  px(x, y + 3, 1, 1, '#ff4d79');
 }
 
 function draw() {
@@ -161,14 +209,17 @@ function draw() {
       shakeX = (stompTimer % 2 === 0) ? 2 : -2;
     }
     stompTimer--;
+  } else if (happyTimer > 0) {
+    bounceY = (Math.floor(happyTimer / 4) % 2 === 0) ? -2 : 0;
+    happyTimer--;
   }
 
   const cx = Math.floor(c.width / 2) + shakeX;
-  const cy = Math.floor(c.height / 2 - 18) + bounceY;
+  const cy = Math.floor(c.height / 2 - 8) + bounceY;
   const ox = cx - 12;
   const oy = cy - 13;
 
-  px(cx - 10, Math.floor(c.height / 2 - 18) + 13, 20, 3, '#170e12');
+  px(cx - 10, Math.floor(c.height / 2 - 8) + 13, 20, 3, '#170e12');
 
   const grid = turned ? spriteTurned : spriteFront;
   for (let r = 0; r < grid.length; r++) {
@@ -182,6 +233,14 @@ function draw() {
     px(ox + 19, oy + 2, 3, 1, '#ff2e55');
     px(ox + 20, oy + 1, 1, 3, '#ff2e55');
   }
+
+  // Floating pixel hearts when cupcake button is picked
+  hearts = hearts.filter(h => h.life > 0);
+  hearts.forEach(h => {
+    drawHeart(h.x, h.y);
+    h.y += h.vy;
+    h.life--;
+  });
 
   requestAnimationFrame(draw);
 }
